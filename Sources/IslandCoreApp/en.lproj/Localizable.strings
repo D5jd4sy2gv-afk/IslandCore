@@ -153,3 +153,34 @@
 "确认修改" = "Confirm changes";
 "目标参数：" = "Target parameters:";
 "该参数属于候选布局资料，尚未证明适用于当前设备。正式修改前必须通过设备兼容性验证并备份原始配置。" = "These are candidate layout parameters and have not been verified for this device. Compatibility must be validated and the original configuration backed up before any real change.";
+
+
+"满血版灵动岛配置中心" = "Full-featured Island Control Center";
+"设备识别  ·  布局管理  ·  安全恢复" = "Device detection  ·  Layout management  ·  Safe restore";
+"设备状态" = "Device status";
+"已识别" = "Detected";
+"应用沙盒" = "App sandbox";
+"可读写" = "Read & write";
+"检测范围仅限本应用自己的沙盒。" = "Checks are limited to this app's own sandbox.";
+"临时文件写入、回读和删除均已通过；这不代表拥有系统目录权限。" = "Temporary file write, read-back, and deletion passed. This does not grant system-directory access.";
+"更改" = "Changes";
+"灵动岛布局与设备适配" = "Island layout and device adaptation";
+"布局方案" = "Layout profile";
+"候选参数" = "Candidate parameters";
+"重新检测" = "Check again";
+"布局方案目前只保存在本应用内，尚未对设备系统生效。" = "The layout profile is saved in this app only and has not changed iOS settings.";
+"备份与恢复" = "Backup & restore";
+"查看记录、校验并恢复文件" = "Review records, verify, and restore files";
+"备份与恢复中心" = "Backup & restore center";
+"备份记录 · SHA-256 校验 · 安全恢复" = "Backup records · SHA-256 verification · Safe restore";
+"应用设置" = "App settings";
+"外观、语言与应用信息" = "Appearance, language, and app information";
+"偏好设置" = "Preferences";
+"主题模式 · 显示语言 · 缓存管理" = "Appearance · Display language · Cache";
+"灵动岛 · 以实际设备能力和用户授权为准" = "Island · Subject to actual device capabilities and authorization";
+"选择布局方案" = "Choose a layout profile";
+"关闭" = "Close";
+"应用布局配置" = "Apply layout profile";
+"系统配置写入尚未接通" = "System configuration writing is not available";
+"当前版本已接入设备识别和应用沙盒检测，但尚无经过验证的系统显示配置写入接口。不会伪报启用成功，也不会尝试修改受保护的系统目录。" = "This version supports device identification and app-sandbox checks only. No verified system display configuration interface is available. It will not claim success or modify protected system directories.";
+"知道了" = "OK";
