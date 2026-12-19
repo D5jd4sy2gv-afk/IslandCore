@@ -43,7 +43,17 @@ struct IslandFileManagerView: View {
 
             Section("我的文件（\(files.count)）") {
                 if files.isEmpty {
-                    ContentUnavailableView("暂无文件", systemImage: "folder", description: Text("导入文件或新建文本文件后会显示在这里。"))
+                    VStack(spacing: 8) {
+                        Image(systemName: "folder")
+                            .font(.system(size: 30))
+                            .foregroundStyle(.secondary)
+                        Text("暂无文件").font(.headline)
+                        Text("导入文件或新建文本文件后会显示在这里。")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 20)
                 } else {
                     ForEach(files, id: \.standardizedFileURL) { url in
                         Button {
