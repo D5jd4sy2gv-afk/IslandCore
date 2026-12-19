@@ -3,7 +3,12 @@ import UniformTypeIdentifiers
 
 /// A user-facing workspace limited to files inside the app's Documents directory.
 /// External files are copied in only after the user selects them in the system picker.
-private struct SelectedIslandFile: Identifiable {\n    let id = UUID()\n    let url: URL\n}\n\nstruct IslandFileManagerView: View {
+private struct SelectedIslandFile: Identifiable {
+    let id = UUID()
+    let url: URL
+}
+
+struct IslandFileManagerView: View {
     @State private var files: [URL] = []
     @State private var showingImporter = false
     @State private var showingCreateAlert = false
