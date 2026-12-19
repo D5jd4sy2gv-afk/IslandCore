@@ -7,7 +7,7 @@
 import SwiftUI
 import UIKit
 
-private enum IslandProfile: String, CaseIterable, Identifiable {
+private enum DashboardIslandProfile: String, CaseIterable, Identifiable {
     case current = "保持当前布局"
     case iphone14Pro = "iPhone 14 Pro"
     case iphone14ProMax = "iPhone 14 Pro Max"
@@ -37,7 +37,7 @@ private final class IslandDashboardModel: ObservableObject {
     @Published var resolution = "—"
     @Published var accessStatus = "尚未检查"
     @Published var accessDetail = "这里只检测应用自身沙盒，不代表系统目录写入权限。"
-    @Published var selectedProfile: IslandProfile = .current
+    @Published var selectedProfile: DashboardIslandProfile = .current
     @Published var showWriteNotice = false
     @Published var showProfilePicker = false
 
@@ -238,7 +238,7 @@ struct IslandDashboardView: View {
     private var profilePicker: some View {
         NavigationView {
             List {
-                ForEach(IslandProfile.allCases) { profile in
+                ForEach(DashboardIslandProfile.allCases) { profile in
                     Button {
                         model.selectedProfile = profile
                         model.showProfilePicker = false
