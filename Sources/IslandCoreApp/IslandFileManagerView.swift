@@ -75,7 +75,7 @@ struct IslandFileManagerView: View {
         }
         .navigationTitle("文件管理")
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar { EditButton() }
+        .toolbar {\n            ToolbarItem(placement: .primaryAction) { EditButton() }\n        }
         .onAppear(perform: refresh)
         .fileImporter(isPresented: $showingImporter, allowedContentTypes: [.item], allowsMultipleSelection: true) { result in
             importFiles(result)
