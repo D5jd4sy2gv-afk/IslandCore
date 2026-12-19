@@ -3,8 +3,21 @@ import UIKit
 
 @main
 struct IslandCoreApp: App {
+    @AppStorage("islandcore.language") private var language = "system"
+
+    private var selectedLocale: Locale {
+        switch language {
+        case "zh-Hans": return Locale(identifier: "zh-Hans")
+        case "en": return Locale(identifier: "en")
+        default: return Locale.current
+        }
+    }
+
     var body: some Scene {
-        WindowGroup { IslandDashboardView() }
+        WindowGroup {
+            IslandDashboardView()
+                .environment(\.locale, selectedLocale)
+        }
     }
 }
 
@@ -18,7 +31,6 @@ enum IslandProfile: String, CaseIterable, Identifiable {
 
     var id: String { rawValue }
 
-    // Values are user-provided candidate display profiles, not verified iOS system modes.
     var resolution: String {
         switch self {
         case .current: return "保持设备当前参数"
@@ -62,26 +74,16 @@ struct DeviceSnapshot {
     }
 
     private static func islandDescription(for identifier: String) -> String {
-        // Hardware-family identification only. A software-forced layout cannot
-        // be reliably inferred from the model identifier alone.
         let nativeIslandPrefixes = ["iPhone15,", "iPhone16,", "iPhone17,", "iPhone18,"]
-        if nativeIslandPrefixes.contains(where: { identifier.hasPrefix($0) }) {
-            return "原生灵动岛"
-        }
-        return "无"
+        return nativeIslandPrefixes.contains(where: { identifier.hasPrefix($0) }) ? "原生灵动岛" : "无"
     }
 
     private static func displayName(for identifier: String) -> String {
-        // Common models; unknown identifiers remain visible for accurate diagnosis.
         let known: [String: String] = [
-            "iPhone13,2": "iPhone 12",
-            "iPhone13,1": "iPhone 12 mini",
-            "iPhone13,3": "iPhone 12 Pro",
-            "iPhone13,4": "iPhone 12 Pro Max",
-            "iPhone14,5": "iPhone 13",
-            "iPhone14,2": "iPhone 13 Pro",
-            "iPhone14,3": "iPhone 13 Pro Max",
-            "iPhone14,4": "iPhone 13 mini"
+            "iPhone13,2": "iPhone 12", "iPhone13,1": "iPhone 12 mini",
+            "iPhone13,3": "iPhone 12 Pro", "iPhone13,4": "iPhone 12 Pro Max",
+            "iPhone14,5": "iPhone 13", "iPhone14,2": "iPhone 13 Pro",
+            "iPhone14,3": "iPhone 13 Pro Max", "iPhone14,4": "iPhone 13 mini"
         ]
         return known[identifier] ?? identifier
     }
@@ -89,8 +91,6 @@ struct DeviceSnapshot {
     private static func isRequestedVersion(_ version: String) -> Bool {
         let parts = version.split(separator: ".").compactMap { Int($0) }
         guard parts.count >= 2 else { return false }
-        // Public iOS version strings do not reliably expose every beta build identifier.
-        // This is only a coarse major/minor check, not a compatibility certification.
         return parts[0] == 27 && (0...3).contains(parts[1])
     }
 }
@@ -108,7 +108,6 @@ final class AppModel: ObservableObject {
     @Published var showUnavailableAlert = false
 
     func checkPermissions() {
-        // This verifies only the app's own sandbox. It does not imply access to /Library.
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("islandcore-permission-check")
         do {
             try Data("test".utf8).write(to: url, options: .atomic)
@@ -117,7 +116,6 @@ final class AppModel: ObservableObject {
         } catch {
             appContainerWritable = false
         }
-        // No verified, supported mechanism is included for writing system display preferences.
         systemConfigWritable = false
         permissionChecked = true
     }
@@ -145,9 +143,7 @@ struct HomeView: View {
                 VStack(spacing: 16) {
                     deviceCard
                     islandCard
-                    if model.permissionChecked {
-                        permissionSummary
-                    }
+                    if model.permissionChecked { permissionSummary }
                 }
                 .padding(16)
             }
@@ -172,8 +168,7 @@ struct HomeView: View {
 
     private var deviceCard: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Label("设备信息", systemImage: "iphone")
-                .font(.headline)
+            Label("设备信息", systemImage: "iphone").font(.headline)
             infoRow("设备型号", model.device.model)
             infoRow("系统版本", model.device.systemVersion)
             infoRow("版本范围", model.device.isWithinRequestedOSRange ? "落入目标版本号范围（仍需逐构建验证）" : "不在目标版本号范围")
@@ -186,39 +181,23 @@ struct HomeView: View {
 
     private var islandCard: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Label("满血版灵动岛", systemImage: "capsule.portrait")
-                .font(.headline)
+            Label("满血版灵动岛", systemImage: "capsule.portrait").font(.headline)
             HStack {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("灵动岛")
-                        .font(.title2.bold())
-                    Text(model.selectedProfile.rawValue)
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                    Text("灵动岛").font(.title2.bold())
+                    Text(model.selectedProfile.rawValue).font(.subheadline).foregroundStyle(.secondary)
                 }
                 Spacer()
-                Image(systemName: "capsule.portrait.fill")
-                    .font(.system(size: 32))
-                    .foregroundStyle(ink)
+                Image(systemName: "capsule.portrait.fill").font(.system(size: 32)).foregroundStyle(ink)
             }
-            Button {
-                model.checkPermissions()
-            } label: {
-                Label("检查访问权限", systemImage: "lock.shield")
-                    .frame(maxWidth: .infinity)
-            }
-            .buttonStyle(.bordered)
-            Button {
-                model.showLayoutPicker = true
-            } label: {
-                Text("强制启用满血灵动岛")
-                    .frame(maxWidth: .infinity)
-            }
-            .buttonStyle(.borderedProminent)
-            .disabled(!model.permissionChecked)
+            Button { model.checkPermissions() } label: {
+                Label("检查访问权限", systemImage: "lock.shield").frame(maxWidth: .infinity)
+            }.buttonStyle(.bordered)
+            Button { model.showLayoutPicker = true } label: {
+                Text("强制启用满血灵动岛").frame(maxWidth: .infinity)
+            }.buttonStyle(.borderedProminent).disabled(!model.permissionChecked)
             Text(model.permissionChecked ? "应用沙盒已检测；系统级写入权限不可用。" : "请先检查访问权限。")
-                .font(.caption)
-                .foregroundStyle(.secondary)
+                .font(.caption).foregroundStyle(.secondary)
         }
         .padding(16)
         .background(.background, in: RoundedRectangle(cornerRadius: 16))
@@ -226,13 +205,11 @@ struct HomeView: View {
 
     private var permissionSummary: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Label("权限检查结果", systemImage: "checkmark.shield")
-                .font(.headline)
+            Label("权限检查结果", systemImage: "checkmark.shield").font(.headline)
             infoRow("应用自身目录读写", model.appContainerWritable ? "通过" : "未通过")
             infoRow("系统配置写入", "不可用（未接入授权模块）")
             Text("证书签名或 LiveContainer 本身不会自动授予系统目录写入权限。")
-                .font(.caption)
-                .foregroundStyle(.secondary)
+                .font(.caption).foregroundStyle(.secondary)
         }
         .padding(16)
         .background(.background, in: RoundedRectangle(cornerRadius: 16))
@@ -249,9 +226,7 @@ struct HomeView: View {
                             DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
                                 model.showProfileConfirmation = true
                             }
-                        } else {
-                            model.showCompletion = true
-                        }
+                        } else { model.showCompletion = true }
                     } label: {
                         HStack {
                             VStack(alignment: .leading, spacing: 4) {
@@ -280,24 +255,17 @@ struct HomeView: View {
     private var profileConfirmation: some View {
         NavigationStack {
             VStack(spacing: 18) {
-                Image(systemName: "capsule.portrait.fill")
-                    .font(.system(size: 44))
-                    .foregroundStyle(ink)
-                Text(model.selectedProfile.rawValue)
-                    .font(.title.bold())
-                Text("目标参数：\(model.selectedProfile.resolution)")
-                    .font(.headline)
+                Image(systemName: "capsule.portrait.fill").font(.system(size: 44)).foregroundStyle(ink)
+                Text(model.selectedProfile.rawValue).font(.title.bold())
+                Text("目标参数：\\(model.selectedProfile.resolution)").font(.headline)
                 Text("该参数属于候选布局资料，尚未证明适用于当前设备。正式修改前必须通过设备兼容性验证并备份原始配置。")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
+                    .font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
                 Spacer()
                 Button("确认修改") {
                     model.showProfileConfirmation = false
                     model.showUnavailableAlert = true
                 }
-                .buttonStyle(.borderedProminent)
-                .frame(maxWidth: .infinity)
+                .buttonStyle(.borderedProminent).frame(maxWidth: .infinity)
             }
             .padding(24)
             .navigationTitle("确认修改布局")
