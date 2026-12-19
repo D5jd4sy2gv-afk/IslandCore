@@ -254,6 +254,10 @@ private struct IslandFileDetailView: View {
                     NavigationLink("SQLite") {
                         IslandSQLiteBrowserView(url: url)
                     }
+                } else {
+                    NavigationLink("Hex") {
+                        IslandHexViewerView(url: url)
+                    }
                 }
             }
         }
