@@ -265,6 +265,11 @@ private struct IslandFileDetailView: View {
                     }
                 }
             }
+            ToolbarItem(placement: .bottomBar) {
+                ShareLink(item: url) {
+                    Label("分享文件", systemImage: "square.and.arrow.up")
+                }
+            }
         }
         .onAppear(perform: load)
         .alert("文件操作", isPresented: $showError) {
