@@ -35,9 +35,7 @@ public final class IslandZipArchive {
         guard !FileManager.default.fileExists(atPath: archiveURL.path) else {
             throw IslandArchiveError.destinationExists(archiveURL)
         }
-        guard let archive = Archive(url: archiveURL, accessMode: .create) else {
-            throw IslandArchiveError.invalidArchive
-        }
+        let archive = try Archive(url: archiveURL, accessMode: .create)
 
         for source in sources {
             let granted = source.startAccessingSecurityScopedResource()
@@ -60,12 +58,9 @@ public final class IslandZipArchive {
         let destinationGranted = destinationURL.startAccessingSecurityScopedResource()
         defer { if destinationGranted { destinationURL.stopAccessingSecurityScopedResource() } }
 
-        guard let archive = Archive(url: archiveURL, accessMode: .read) else {
-            throw IslandArchiveError.invalidArchive
-        }
+        let archive = try Archive(url: archiveURL, accessMode: .read)
         try FileManager.default.createDirectory(at: destinationURL, withIntermediateDirectories: true)
 
-        guard archive.count <= Self.maximumEntries else { throw IslandArchiveError.entryLimit }
         var totalBytes: UInt64 = 0
         var extracted = 0
         var entryCount = 0
