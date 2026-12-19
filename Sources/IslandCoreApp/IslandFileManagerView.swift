@@ -65,7 +65,11 @@ struct IslandFileManagerView: View {
                 } else {
                     ForEach(authorizedDirectories) { entry in
                         HStack {
-                            Label(entry.displayName, systemImage: "folder.badge.checkmark")
+                            NavigationLink {
+                                AuthorizedDirectoryBrowserView(entry: entry)
+                            } label: {
+                                Label(entry.displayName, systemImage: "folder.badge.checkmark")
+                            }
                             Spacer()
                             Button("移除") { removeDirectory(entry) }
                                 .font(.caption)
