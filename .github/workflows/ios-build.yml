@@ -20,3 +20,30 @@ jobs:
         run: xcodegen generate
       - name: Build iOS Simulator target
         run: xcodebuild -project IslandCore.xcodeproj -scheme IslandCore -sdk iphonesimulator -configuration Debug CODE_SIGNING_ALLOWED=NO build
+      - name: Build unsigned iOS device app
+        run: |
+          xcodebuild \
+            -project IslandCore.xcodeproj \
+            -scheme IslandCore \
+            -sdk iphoneos \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+      - name: Package unsigned IPA
+        run: |
+          mkdir -p Payload
+          cp -R build/DerivedData/Build/Products/Release-iphoneos/IslandCore.app Payload/
+          /usr/bin/zip -qry LingDongDao.ipa Payload
+          rm -rf Payload
+          test -s LingDongDao.ipa
+      - name: Upload unsigned IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: LingDongDao-unsigned-IPA
+          path: LingDongDao.ipa
+          if-no-files-found: error
+          retention-days: 14
