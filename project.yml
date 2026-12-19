@@ -13,6 +13,11 @@ settings:
     INFOPLIST_KEY_UILaunchScreen_Generation: YES
     INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone:
       - UIInterfaceOrientationPortrait
+packages:
+  ZIPFoundation:
+    url: https://github.com/weichsel/ZIPFoundation
+    from: 0.9.19
+
 targets:
   IslandCore:
     type: application
@@ -20,6 +25,8 @@ targets:
     sources:
       - path: Sources/IslandCoreApp
       - path: Sources/IslandCore
+    dependencies:
+      - package: ZIPFoundation
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.d5jd4sy2gvafk.islandcore
