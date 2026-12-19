@@ -7,6 +7,14 @@ public final class RestoreManager {
         self.backupDirectory = backupDirectory ?? FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
             .appendingPathComponent("IslandCoreBackups", isDirectory: true)
     }
+    public func listBackups() throws -> [ConfigBackupRecord] {
+        let catalogURL = backupDirectory.appendingPathComponent("index.json")
+        guard FileManager.default.fileExists(atPath: catalogURL.path) else { return [] }
+        let data = try Data(contentsOf: catalogURL)
+        return try JSONDecoder().decode([ConfigBackupRecord].self, from: data)
+            .sorted { $0.createdAt > $1.createdAt }
+    }
+
     @discardableResult public func restore(_ record: ConfigBackupRecord) throws -> Bool {
         guard provider.canRead(record.originalURL), provider.canWrite(record.originalURL) else {
             throw SystemAccessError.denied("没有恢复目标的访问授权")
