@@ -2,12 +2,20 @@ import SwiftUI
 
 struct IslandAppSettingsView: View {
     @AppStorage("islandcore.appearance") private var appearance = "system"
+    @AppStorage("islandcore.language") private var language = "system"
     @State private var cacheBytes: Int64 = 0
     @State private var notice: String?
     @State private var showNotice = false
 
     var body: some View {
         List {
+            Section("语言 / Language") {
+                Picker("显示语言 / Display Language", selection: $language) {
+                    Text("跟随系统 / System").tag("system")
+                    Text("简体中文").tag("zh-Hans")
+                    Text("English").tag("en")
+                }
+            }
             Section("外观") {
                 Picker("主题", selection: $appearance) {
                     Text("跟随系统").tag("system")
