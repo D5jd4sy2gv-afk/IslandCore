@@ -68,14 +68,20 @@ public final class IslandZipArchive {
         guard archive.count <= Self.maximumEntries else { throw IslandArchiveError.entryLimit }
         var totalBytes: UInt64 = 0
         var extracted = 0
+        var entryCount = 0
         let root = destinationURL.standardizedFileURL.resolvingSymlinksInPath()
 
         for entry in archive {
+            entryCount += 1
+            guard entryCount <= Self.maximumEntries else { throw IslandArchiveError.entryLimit }
             guard let relative = Self.safeRelativePath(entry.path) else {
                 throw IslandArchiveError.unsafeEntry(entry.path)
             }
-            totalBytes = totalBytes.addingReportingOverflow(entry.uncompressedSize).partialValue
-            guard totalBytes <= maximumExpandedBytes else { throw IslandArchiveError.expandedSizeLimit }
+            let (newTotal, overflow) = totalBytes.addingReportingOverflow(UInt64(entry.uncompressedSize))
+            guard !overflow, newTotal <= maximumExpandedBytes else {
+                throw IslandArchiveError.expandedSizeLimit
+            }
+            totalBytes = newTotal
 
             // Do not extract symbolic links or special file types.
             if case .symlink = entry.type { continue }
@@ -95,7 +101,7 @@ public final class IslandZipArchive {
                     at: output.deletingLastPathComponent(),
                     withIntermediateDirectories: true
                 )
-                try archive.extract(entry, to: output)
+                _ = try archive.extract(entry, to: output)
             }
             extracted += 1
         }
