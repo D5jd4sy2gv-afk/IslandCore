@@ -16,7 +16,11 @@ struct AuthorizedDirectoryBrowserView: View {
             if isLoading {
                 ProgressView("正在读取授权目录…")
             } else if items.isEmpty {
-                ContentUnavailableView("此文件夹为空", systemImage: "folder", description: Text("当前授权范围内没有可显示的文件。"))
+                VStack(spacing: 8) {
+                    Image(systemName: "folder").font(.system(size: 32)).foregroundStyle(.secondary)
+                    Text("此文件夹为空").font(.headline)
+                    Text("当前授权范围内没有可显示的文件。").font(.caption).foregroundStyle(.secondary)
+                }
             } else {
                 List {
                     ForEach(items) { item in
@@ -61,7 +65,7 @@ struct AuthorizedDirectoryBrowserView: View {
     private func itemRow(_ item: AuthorizedDirectoryItem) -> some View {
         HStack(spacing: 12) {
             Image(systemName: item.isDirectory ? "folder.fill" : "doc")
-                .foregroundStyle(item.isDirectory ? .blue : .secondary)
+                .foregroundColor(item.isDirectory ? .blue : .secondary)
                 .frame(width: 26)
             VStack(alignment: .leading, spacing: 3) {
                 Text(item.name).foregroundStyle(.primary).lineLimit(1)
@@ -109,11 +113,13 @@ private struct AuthorizedExternalFileDetailView: View {
                 TextEditor(text: $text)
                     .font(.system(.body, design: .monospaced))
             } else {
-                ContentUnavailableView(
-                    "仅支持读取",
-                    systemImage: "doc",
-                    description: Text("文件大小：\(ByteCountFormatter.string(fromByteCount: fileSize, countStyle: .file))。当前文件不是 UTF-8 文本，或超过 2 MiB 编辑上限。")
-                )
+                VStack(spacing: 10) {
+                    Image(systemName: "doc").font(.system(size: 38)).foregroundStyle(.secondary)
+                    Text("仅支持读取").font(.headline)
+                    Text("文件大小：\(ByteCountFormatter.string(fromByteCount: fileSize, countStyle: .file))。当前文件不是 UTF-8 文本，或超过 2 MiB 编辑上限。")
+                        .font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                }
+                .padding()
             }
         }
         .navigationTitle(URL(fileURLWithPath: relativePath).lastPathComponent)
