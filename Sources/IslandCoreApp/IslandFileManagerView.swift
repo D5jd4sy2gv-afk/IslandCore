@@ -124,7 +124,7 @@ struct IslandFileManagerView: View {
             files = try fileManager.contentsOfDirectory(at: documentsURL,
                 includingPropertiesForKeys: [.isDirectoryKey, .fileSizeKey, .contentModificationDateKey],
                 options: [.skipsHiddenFiles])
-                .filter { $0.lastPathComponent != "IslandCoreBackups" }
+                .filter { !["IslandCoreBackups", "IslandCoreTrash"].contains($0.lastPathComponent) }
                 .sorted { $0.lastPathComponent.localizedCaseInsensitiveCompare($1.lastPathComponent) == .orderedAscending }
         } catch {
             present(error.localizedDescription)
