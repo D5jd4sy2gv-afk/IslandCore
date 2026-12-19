@@ -45,6 +45,21 @@ struct IslandHexViewerView: View {
 
             Divider()
 
+            HStack {
+                NavigationLink {
+                    IslandHexEditorView(url: url)
+                } label: {
+                    Label("编辑字节", systemImage: "pencil")
+                }
+                .buttonStyle(.bordered)
+                Spacer()
+                Text("只支持已授权且不超过 16 MiB 的文件")
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+            }
+            .padding(.horizontal)
+            .padding(.vertical, 8)
+
             if isLoading {
                 Spacer()
                 ProgressView("正在读取…")
