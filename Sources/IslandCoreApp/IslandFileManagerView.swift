@@ -35,6 +35,11 @@ struct IslandFileManagerView: View {
                 } label: {
                     Label("新建文本文件", systemImage: "doc.badge.plus")
                 }
+                NavigationLink {
+                    IslandArchiveToolsView()
+                } label: {
+                    Label("压缩与解压", systemImage: "archivebox")
+                }
             } header: {
                 Text("文件操作")
             } footer: {
@@ -238,6 +243,13 @@ private struct IslandFileDetailView: View {
             ToolbarItem(placement: .confirmationAction) {
                 if isTextFile {
                     Button("保存") { save() }
+                }
+            }
+            ToolbarItem(placement: .primaryAction) {
+                if url.pathExtension.lowercased() == "plist" {
+                    NavigationLink("Plist") {
+                        IslandPropertyListEditorView(url: url)
+                    }
                 }
             }
         }
