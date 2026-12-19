@@ -250,6 +250,10 @@ private struct IslandFileDetailView: View {
                     NavigationLink("Plist") {
                         IslandPropertyListEditorView(url: url)
                     }
+                } else if ["db", "sqlite", "sqlite3"].contains(url.pathExtension.lowercased()) {
+                    NavigationLink("SQLite") {
+                        IslandSQLiteBrowserView(url: url)
+                    }
                 }
             }
         }
