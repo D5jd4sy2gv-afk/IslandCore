@@ -235,7 +235,14 @@ struct IslandDashboardView: View {
     private var backupCard: some View {
         VStack(alignment: .leading, spacing: 10) {
             sectionTitle("备份与恢复", icon: "arrow.clockwise.icloud")
-            Text("写入前备份、SHA-256 校验、写入后回读和失败回滚，是后续配置写入模块必须通过的安全步骤。")
+            NavigationLink {
+                IslandBackupManagerView()
+            } label: {
+                Label("查看备份记录与恢复", systemImage: "clock.arrow.circlepath")
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.borderedProminent)
+            Text("写入前备份、SHA-256 校验、写入后回读和失败回滚，是配置保存必须通过的安全步骤。")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
             Text("目前尚未连接系统配置文件提供方，因此此处不会显示虚假的备份记录。")
