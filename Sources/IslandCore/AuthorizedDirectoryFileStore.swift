@@ -135,7 +135,7 @@ public final class AuthorizedDirectoryFileStore {
         operation: (URL) throws -> T
     ) throws -> T {
         let resolved = try bookmarks.resolve(entry)
-        let root = resolved.url.standardizedFileURL.resolvingSymlinksInPath()
+        let root = resolved.url
         guard root.startAccessingSecurityScopedResource() else {
             throw SystemAccessError.denied("目录授权已失效，请重新选择文件夹")
         }
