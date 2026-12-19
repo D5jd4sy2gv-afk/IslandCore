@@ -4,7 +4,7 @@ import UIKit
 @main
 struct IslandCoreApp: App {
     var body: some Scene {
-        WindowGroup { HomeView() }
+        WindowGroup { IslandDashboardView() }
     }
 }
 
