@@ -3,12 +3,12 @@ import UniformTypeIdentifiers
 
 /// A user-facing workspace limited to files inside the app's Documents directory.
 /// External files are copied in only after the user selects them in the system picker.
-struct IslandFileManagerView: View {
+private struct SelectedIslandFile: Identifiable {\n    let id = UUID()\n    let url: URL\n}\n\nstruct IslandFileManagerView: View {
     @State private var files: [URL] = []
     @State private var showingImporter = false
     @State private var showingCreateAlert = false
     @State private var newFileName = "新建文本.txt"
-    @State private var selectedFile: URL?
+    @State private var selectedFile: SelectedIslandFile?
     @State private var notice: String?
     @State private var showingNotice = false
 
@@ -42,7 +42,7 @@ struct IslandFileManagerView: View {
                 } else {
                     ForEach(files, id: \.standardizedFileURL) { url in
                         Button {
-                            selectedFile = url
+                            selectedFile = SelectedIslandFile(url: url)
                         } label: {
                             HStack(spacing: 12) {
                                 Image(systemName: icon(for: url))
@@ -77,7 +77,7 @@ struct IslandFileManagerView: View {
         }
         .sheet(item: $selectedFile) { url in
             NavigationStack {
-                IslandFileDetailView(url: url, onSaved: refresh)
+                IslandFileDetailView(url: url.url, onSaved: refresh)
             }
         }
         .alert("新建文本文件", isPresented: $showingCreateAlert) {
