@@ -17,6 +17,7 @@ public struct VerifiedWriteResult {
 public final class SafeConfigWriter {
     private let provider: AuthorizedFileAccessProvider
     private let backupDirectory: URL
+    private var catalogURL: URL { backupDirectory.appendingPathComponent("index.json") }
     public init(provider: AuthorizedFileAccessProvider, backupDirectory: URL? = nil) throws {
         self.provider = provider
         self.backupDirectory = backupDirectory ?? FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
@@ -35,6 +36,12 @@ public final class SafeConfigWriter {
         let backup = ConfigBackupRecord(id: UUID(), originalURL: url, backupFileName: backupName,
                                         sha256: Self.sha256(original), byteCount: original.count, createdAt: Date())
         do {
+            try appendToCatalog(backup)
+        } catch {
+            try? FileManager.default.removeItem(at: backupURL)
+            throw SystemAccessError.backupFailed
+        }
+        do {
             try provider.write(url, data: newData)
             let reread = try provider.read(url, maximumBytes: 32 * 1024 * 1024)
             guard Self.sha256(reread) == Self.sha256(newData) else {
@@ -47,6 +54,20 @@ public final class SafeConfigWriter {
             throw error
         }
     }
+
+    private func appendToCatalog(_ record: ConfigBackupRecord) throws {
+        var records: [ConfigBackupRecord] = []
+        if FileManager.default.fileExists(atPath: catalogURL.path) {
+            let data = try Data(contentsOf: catalogURL)
+            records = try JSONDecoder().decode([ConfigBackupRecord].self, from: data)
+        }
+        records.append(record)
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
+        let data = try encoder.encode(records)
+        try data.write(to: catalogURL, options: .atomic)
+    }
+
     public static func sha256(_ data: Data) -> String {
         SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
     }
