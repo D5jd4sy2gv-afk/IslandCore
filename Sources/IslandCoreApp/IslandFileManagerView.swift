@@ -40,6 +40,11 @@ struct IslandFileManagerView: View {
                 } label: {
                     Label("压缩与解压", systemImage: "archivebox")
                 }
+                NavigationLink {
+                    IslandTrashManagerView()
+                } label: {
+                    Label("最近删除", systemImage: "trash")
+                }
             } header: {
                 Text("文件操作")
             } footer: {
@@ -173,8 +178,8 @@ struct IslandFileManagerView: View {
 
     private func deleteFiles(at offsets: IndexSet) {
         for index in offsets {
-            do { try fileManager.removeItem(at: files[index]) }
-            catch { present("删除失败：\(error.localizedDescription)") }
+            do { try IslandTrashStore().moveToTrash(files[index]) }
+            catch { present("移入最近删除失败：\(error.localizedDescription)") }
         }
         refresh()
     }
