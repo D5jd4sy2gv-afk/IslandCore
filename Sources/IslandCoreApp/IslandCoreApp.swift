@@ -56,7 +56,7 @@ struct DeviceSnapshot {
             model: Self.displayName(for: identifier),
             systemVersion: version,
             isWithinRequestedOSRange: Self.isRequestedVersion(version),
-            currentResolution: "\\(height) × \\(width)",
+            currentResolution: "\(height) × \(width)",
             currentIsland: Self.islandDescription(for: identifier)
         )
     }
