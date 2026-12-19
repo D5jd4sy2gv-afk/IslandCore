@@ -102,6 +102,7 @@ struct IslandDashboardView: View {
                     deviceCard
                     layoutCard
                     accessCard
+                    fileManagerCard
                     backupCard
                     footer
                 }
@@ -210,6 +211,23 @@ struct IslandDashboardView: View {
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(.bordered)
+        }
+        .islandCard()
+    }
+
+    private var fileManagerCard: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            sectionTitle("文件管理", icon: "folder")
+            Text("导入文件、新建文本、查看内容，并在应用授权目录内安全保存。")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+            NavigationLink {
+                IslandFileManagerView()
+            } label: {
+                Label("打开文件管理器", systemImage: "folder.badge.gearshape")
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.borderedProminent)
         }
         .islandCard()
     }
