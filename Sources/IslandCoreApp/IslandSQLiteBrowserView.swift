@@ -163,6 +163,13 @@ struct IslandSQLiteBrowserView: View {
         }
         .navigationTitle("SQLite 查看器")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                NavigationLink("安全编辑") {
+                    IslandSQLiteSafeEditorView(url: url)
+                }
+            }
+        }
         .onAppear(perform: load)
         .alert("SQLite", isPresented: $showingError) {
             Button("好", role: .cancel) {}
