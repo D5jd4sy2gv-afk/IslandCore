@@ -11,6 +11,8 @@ private struct SelectedIslandFile: Identifiable {
 struct IslandFileManagerView: View {
     @State private var files: [URL] = []
     @State private var showingImporter = false
+    @State private var showingDirectoryPicker = false
+    @State private var authorizedDirectories: [AuthorizedDirectoryBookmarkStore.Entry] = []
     @State private var showingCreateAlert = false
     @State private var newFileName = "新建文本.txt"
     @State private var selectedFile: SelectedIslandFile?
@@ -35,6 +37,11 @@ struct IslandFileManagerView: View {
                 } label: {
                     Label("新建文本文件", systemImage: "doc.badge.plus")
                 }
+                Button {
+                    showingDirectoryPicker = true
+                } label: {
+                    Label("授权外部文件夹", systemImage: "folder.badge.plus")
+                }
                 NavigationLink {
                     IslandArchiveToolsView()
                 } label: {
@@ -49,6 +56,22 @@ struct IslandFileManagerView: View {
                 Text("文件操作")
             } footer: {
                 Text("这里只管理灵动岛 App 自己的文档目录。导入的文件会复制到应用目录，不会自动获得系统目录访问权限。")
+            }
+
+            Section("已授权的外部文件夹") {
+                if authorizedDirectories.isEmpty {
+                    Text("尚未保存外部文件夹授权。")
+                        .font(.caption).foregroundStyle(.secondary)
+                } else {
+                    ForEach(authorizedDirectories) { entry in
+                        HStack {
+                            Label(entry.displayName, systemImage: "folder.badge.checkmark")
+                            Spacer()
+                            Button("移除") { removeDirectory(entry) }
+                                .font(.caption)
+                        }
+                    }
+                }
             }
 
             Section("我的文件（\(files.count)）") {
@@ -95,9 +118,23 @@ struct IslandFileManagerView: View {
         }
         .navigationTitle("文件管理")
         .navigationBarTitleDisplayMode(.inline)
-        .onAppear(perform: refresh)
+        .onAppear {
+            refresh()
+            loadAuthorizedDirectories()
+        }
         .fileImporter(isPresented: $showingImporter, allowedContentTypes: [.item], allowsMultipleSelection: true) { result in
             importFiles(result)
+        }
+        .fileImporter(isPresented: $showingDirectoryPicker, allowedContentTypes: [.folder], allowsMultipleSelection: false) { result in
+            do {
+                if let directory = try result.get().first {
+                    _ = try AuthorizedDirectoryBookmarkStore().add(directory)
+                    loadAuthorizedDirectories()
+                    present("已保存目录授权。若 iOS 撤销授权或目录移动，可能需要重新选择。")
+                }
+            } catch {
+                present("保存目录授权失败：\(error.localizedDescription)")
+            }
         }
         .sheet(item: $selectedFile) { url in
             NavigationStack {
@@ -116,6 +153,18 @@ struct IslandFileManagerView: View {
         } message: {
             Text(notice ?? "")
         }
+    }
+
+    private func loadAuthorizedDirectories() {
+        do { authorizedDirectories = try AuthorizedDirectoryBookmarkStore().entries() }
+        catch { present("读取目录授权列表失败：\(error.localizedDescription)") }
+    }
+
+    private func removeDirectory(_ entry: AuthorizedDirectoryBookmarkStore.Entry) {
+        do {
+            try AuthorizedDirectoryBookmarkStore().remove(entry)
+            loadAuthorizedDirectories()
+        } catch { present("移除目录授权失败：\(error.localizedDescription)") }
     }
 
     private func refresh() {
