@@ -69,7 +69,7 @@ struct IslandArchiveToolsView: View {
                     throw IslandArchiveError.invalidArchive
                 }
                 let localArchive = try copyIntoDocuments(source)
-                let folder = uniqueFolder(baseName: source.deletingPathExtension().lastPathComponent + " 解压")
+                let folder = try uniqueFolder(baseName: source.deletingPathExtension().lastPathComponent + " 解压")
                 let count = try manager.extract(from: localArchive, to: folder)
                 status = "解压完成：\(folder.lastPathComponent)，共处理 \(count) 个条目。"
             }
