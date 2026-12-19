@@ -92,6 +92,7 @@ private final class IslandDashboardModel: ObservableObject {
 
 struct IslandDashboardView: View {
     @StateObject private var model = IslandDashboardModel()
+    @AppStorage("islandcore.appearance") private var appearance = "system"
     private let accent = Color(red: 0.48, green: 0.30, blue: 0.95)
 
     var body: some View {
@@ -104,6 +105,7 @@ struct IslandDashboardView: View {
                     accessCard
                     fileManagerCard
                     backupCard
+                    settingsCard
                     footer
                 }
                 .padding(16)
@@ -114,6 +116,7 @@ struct IslandDashboardView: View {
         }
         .navigationViewStyle(StackNavigationViewStyle())
         .tint(accent)
+        .preferredColorScheme(appearance == "light" ? .light : (appearance == "dark" ? .dark : nil))
         .sheet(isPresented: $model.showProfilePicker) { profilePicker }
         .alert("系统配置写入尚未接通", isPresented: $model.showWriteNotice) {
             Button("知道了", role: .cancel) {}
@@ -248,6 +251,23 @@ struct IslandDashboardView: View {
             Text("目前尚未连接系统配置文件提供方，因此此处不会显示虚假的备份记录。")
                 .font(.caption)
                 .foregroundStyle(.secondary)
+        }
+        .islandCard()
+    }
+
+    private var settingsCard: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            sectionTitle("应用设置", icon: "gearshape")
+            Text("管理主题外观、应用缓存，并查看版本和设备信息。")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+            NavigationLink {
+                IslandAppSettingsView()
+            } label: {
+                Label("打开应用设置", systemImage: "slider.horizontal.3")
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.borderedProminent)
         }
         .islandCard()
     }
