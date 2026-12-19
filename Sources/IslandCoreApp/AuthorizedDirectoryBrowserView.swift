@@ -22,7 +22,20 @@ struct AuthorizedDirectoryBrowserView: View {
                     Text("当前授权范围内没有可显示的文件。").font(.caption).foregroundStyle(.secondary)
                 }
             } else {
-                List {
+                VStack(spacing: 0) {
+                    HStack {
+                        Text("\(items.count) 个项目").font(.caption).foregroundStyle(.secondary)
+                        Spacer()
+                        Button {
+                            load()
+                        } label: {
+                            Label("重新读取", systemImage: "arrow.clockwise")
+                        }
+                        .font(.caption)
+                    }
+                    .padding(.horizontal)
+                    .padding(.vertical, 8)
+                    List {
                     ForEach(items) { item in
                         if item.isDirectory {
                             NavigationLink {
@@ -38,21 +51,12 @@ struct AuthorizedDirectoryBrowserView: View {
                             }
                         }
                     }
+                    }
                 }
             }
         }
         .navigationTitle(relativePath.isEmpty ? entry.displayName : URL(fileURLWithPath: relativePath).lastPathComponent)
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItem(placement: .primaryAction) {
-                Button {
-                    load()
-                } label: {
-                    Image(systemName: "arrow.clockwise")
-                }
-                .accessibilityLabel("重新读取")
-            }
-        }
         .onAppear(perform: load)
         .alert("目录访问失败", isPresented: $showingError) {
             Button("好", role: .cancel) {}
@@ -121,16 +125,19 @@ private struct AuthorizedExternalFileDetailView: View {
                 }
                 .padding()
             }
+            if isEditableText {
+                Button {
+                    save()
+                } label: {
+                    Label("保存并验证", systemImage: "checkmark.circle")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.borderedProminent)
+                .padding()
+            }
         }
         .navigationTitle(URL(fileURLWithPath: relativePath).lastPathComponent)
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            if isEditableText {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("保存") { save() }
-                }
-            }
-        }
         .overlay(alignment: .bottom) {
             if let savedMessage {
                 Text(savedMessage)
