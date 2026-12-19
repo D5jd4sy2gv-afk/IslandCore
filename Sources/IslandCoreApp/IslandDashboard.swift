@@ -204,13 +204,13 @@ struct IslandDashboardView: View {
             Divider().overlay(.white.opacity(0.35))
             HStack(spacing: 8) {
                 Image(systemName: model.accessStatus == "可读写" ? "checkmark.shield.fill" : "lock.shield")
-                    .foregroundStyle(model.accessStatus == "可读写" ? .green : .secondary)
+                    .foregroundColor(model.accessStatus == "可读写" ? .green : .secondary)
                 Text("应用沙盒")
                     .font(.subheadline.weight(.medium))
                 Spacer()
                 Text(model.accessStatus)
                     .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(model.accessStatus == "可读写" ? .green : .secondary)
+                    .foregroundColor(model.accessStatus == "可读写" ? .green : .secondary)
             }
             Text(model.accessDetail)
                 .font(.caption)
